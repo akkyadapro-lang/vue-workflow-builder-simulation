@@ -1,0 +1,215 @@
+{
+  "id": "lead-workflow-001",
+  "name": "New Lead Automation with Mocks",
+  "nodes": [
+    {
+      "id": "trigger-1",
+      "type": "trigger",
+      "position": {
+        "x": 340,
+        "y": 60
+      },
+      "data": {
+        "label": "New Lead Webhook",
+        "nodeType": "trigger",
+        "description": "Receives new lead data from website form",
+        "config": {
+          "triggerType": "webhook",
+          "webhookUrl": "/api/webhooks/new-lead",
+          "webhookMethod": "POST",
+          "mockResponse": {
+            "payload": "{\"leadId\": \"lead_12345\", \"name\": \"John Doeeeee\", \"email\": \"john.doe123@example.com\", \"phone\": \"+1234567890\", \"source\": \"website\", \"timestamp\": \"2024-01-15T10:30:00Z\"}"
+          }
+        },
+        "isConfigured": true
+      }
+    },
+    {
+      "id": "action-email-1",
+      "type": "action",
+      "position": {
+        "x": 440,
+        "y": 240
+      },
+      "data": {
+        "label": "Send Welcome Email",
+        "nodeType": "action",
+        "description": "Send welcome email to new lead",
+        "config": {
+          "actionType": "email",
+          "recipient": "{{trigger.email}}",
+          "subject": "Welcome to Our Platform!",
+          "body": "Hi {{trigger.name}},\n\nThank you for your interest! We're excited to have you.\n\nOur team will reach out shortly.\n\nBest regards,\nThe Team",
+          "mockResponse": {
+            "shouldFail": false
+          }
+        },
+        "isConfigured": true
+      }
+    },
+    {
+      "id": "delay-1",
+      "type": "delay",
+      "position": {
+        "x": 340,
+        "y": 440
+      },
+      "data": {
+        "label": "Wait 1 Hour",
+        "nodeType": "delay",
+        "description": "Wait before adding to CRM",
+        "config": {
+          "duration": 1,
+          "unit": "hours"
+        },
+        "isConfigured": true
+      }
+    },
+    {
+      "id": "action-http-1",
+      "type": "action",
+      "position": {
+        "x": 420,
+        "y": 620
+      },
+      "data": {
+        "label": "Add Lead to CRM",
+        "nodeType": "action",
+        "description": "Create lead record in CRM system",
+        "config": {
+          "actionType": "http",
+          "method": "POST",
+          "url": "https://api.crm.example.com/v1/leads",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {{env.CRM_API_KEY}}"
+          },
+          "body": "{\n  \"name\": \"{{trigger.name}}\",\n  \"email\": \"{{trigger.email}}\",\n  \"phone\": \"{{trigger.phone}}\",\n  \"source\": \"{{trigger.source}}\",\n  \"createdAt\": \"{{trigger.timestamp}}\"\n}",
+          "mockResponse": {
+            "statusCode": 200,
+            "responseBody": "{\"success\": true, \"leadId\": \"crm_lead_98765\", \"message\": \"Lead created successfully\"}",
+            "shouldFail": false
+          }
+        },
+        "isConfigured": true
+      }
+    },
+    {
+      "id": "logic-condition-1",
+      "type": "logic",
+      "position": {
+        "x": 340,
+        "y": 820
+      },
+      "data": {
+        "label": "Check CRM Response",
+        "nodeType": "logic",
+        "description": "Check if CRM API returned success",
+        "config": {
+          "logicType": "condition",
+          "field": "response.status",
+          "operator": "equals",
+          "value": "200",
+          "mockResponse": {
+            "result": true
+          }
+        },
+        "isConfigured": true
+      }
+    },
+    {
+      "id": "action-sms-success",
+      "type": "action",
+      "position": {
+        "x": 220,
+        "y": 1120
+      },
+      "data": {
+        "label": "Send Success SMS",
+        "nodeType": "action",
+        "description": "Notify lead of successful registration",
+        "config": {
+          "actionType": "sms",
+          "recipient": "{{trigger.phone}}",
+          "message": "Hi {{trigger.name}}! Your registration is complete. Welcome aboard! Reply HELP for assistance.",
+          "mockResponse": {
+            "shouldFail": false
+          }
+        },
+        "isConfigured": true
+      }
+    },
+    {
+      "id": "action-sms-error",
+      "type": "action",
+      "position": {
+        "x": 520,
+        "y": 1100
+      },
+      "data": {
+        "label": "Alert Support Team",
+        "nodeType": "action",
+        "description": "Send error alert to support team",
+        "config": {
+          "actionType": "sms",
+          "recipient": "+1800SUPPORT",
+          "message": "⚠️ CRM Error: Failed to add lead {{trigger.email}}. Lead ID: {{trigger.leadId}}. Please investigate.",
+          "mockResponse": {
+            "shouldFail": false
+          }
+        },
+        "isConfigured": true
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-trigger-email",
+      "source": "trigger-1",
+      "target": "action-email-1",
+      "animated": true
+    },
+    {
+      "id": "e-email-delay",
+      "source": "action-email-1",
+      "target": "delay-1"
+    },
+    {
+      "id": "e-delay-http",
+      "source": "delay-1",
+      "target": "action-http-1"
+    },
+    {
+      "id": "e-http-condition",
+      "source": "action-http-1",
+      "target": "logic-condition-1"
+    },
+    {
+      "id": "e-condition-true",
+      "source": "logic-condition-1",
+      "sourceHandle": "true",
+      "target": "action-sms-success",
+      "label": "Success",
+      "style": {
+        "stroke": "#10b981"
+      }
+    },
+    {
+      "id": "e-condition-false",
+      "source": "logic-condition-1",
+      "sourceHandle": "false",
+      "target": "action-sms-error",
+      "label": "Error",
+      "style": {
+        "stroke": "#ef4444"
+      }
+    }
+  ],
+  "viewport": {
+    "x": 220.9159592529711,
+    "y": -0.12224108658745081,
+    "zoom": 0.702037351443124
+  },
+  "createdAt": "2025-12-15T16:07:13.121Z",
+  "updatedAt": "2025-12-15T16:07:13.121Z"
+}

@@ -1,0 +1,294 @@
+/**
+ * Main Stylesheet for Vue Workflow Builder
+ * 
+ * This file contains all global styles including:
+ * - VueFlow library overrides
+ * - Custom node animations
+ * - Form input styling
+ * - Accessibility features
+ */
+
+/* ============================================================================
+   EXTERNAL LIBRARY IMPORTS
+   VueFlow styles must be imported first to allow proper overrides
+   ============================================================================ */
+
+@import '@vue-flow/core/dist/style.css';
+@import '@vue-flow/core/dist/theme-default.css';
+@import '@vue-flow/minimap/dist/style.css';
+@import '@vue-flow/controls/dist/style.css';
+
+/* ============================================================================
+   TAILWIND CSS
+   ============================================================================ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   VUEFLOW CANVAS OVERRIDES
+   Custom styling for the main workflow canvas
+   ============================================================================ */
+
+/* Canvas background */
+.vue-flow {
+  background-color: #fafbfc;
+}
+
+/* Minimap widget styling */
+.vue-flow__minimap {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* Controls widget (zoom buttons) */
+.vue-flow__controls {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.vue-flow__controls-button {
+  background: white;
+  border: none;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.vue-flow__controls-button:hover {
+  background: #f3f4f6;
+}
+
+.vue-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+/* ============================================================================
+   EDGE (CONNECTION LINE) STYLES
+   ============================================================================ */
+
+/* Default edge appearance */
+.vue-flow__edge-path {
+  stroke: #94a3b8;
+  stroke-width: 2;
+}
+
+/* Selected edge highlight */
+.vue-flow__edge.selected .vue-flow__edge-path {
+  stroke: #3b82f6;
+  stroke-width: 3;
+}
+
+/* Edge label background */
+.vue-flow__edge-textbg {
+  fill: white;
+}
+
+/* Edge label text */
+.vue-flow__edge-text {
+  font-size: 12px;
+  fill: #64748b;
+}
+
+/* ============================================================================
+   SELECTION & CONNECTION
+   ============================================================================ */
+
+/* Multi-select drag box */
+.vue-flow__selection {
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.5);
+}
+
+/* Line shown while dragging a new connection */
+.vue-flow__connection-line {
+  stroke: #3b82f6;
+  stroke-width: 2;
+  stroke-dasharray: 5, 5;
+}
+
+/* ============================================================================
+   NODE HANDLE STYLES
+   Connection points on nodes (input/output ports)
+   ============================================================================ */
+
+.vue-flow__handle {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid #94a3b8;
+  transition: all 0.15s ease;
+}
+
+.vue-flow__handle:hover {
+  transform: scale(1.3);
+  border-color: #3b82f6;
+  background: #3b82f6;
+}
+
+.vue-flow__handle.connecting {
+  background: #3b82f6;
+}
+
+/* Handle positioning adjustments */
+.vue-flow__handle-top {
+  top: -6px;
+}
+
+.vue-flow__handle-bottom {
+  bottom: -6px;
+}
+
+/* ============================================================================
+   CANVAS BACKGROUND
+   ============================================================================ */
+
+/* Grid dot pattern */
+.vue-flow__background pattern circle {
+  fill: #d1d5db;
+}
+
+/* ============================================================================
+   CUSTOM SCROLLBAR
+   Consistent scrollbar styling across the application
+   ============================================================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ============================================================================
+   NODE EXECUTION STATES
+   Visual feedback during workflow simulation
+   ============================================================================ */
+
+.workflow-node {
+  transition: all 0.2s ease;
+}
+
+/* Pulsing animation for currently executing node */
+.workflow-node.running {
+  animation: pulse-border 1.5s ease-in-out infinite;
+}
+
+/* Green glow for successfully completed nodes */
+.workflow-node.success {
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.4);
+}
+
+/* Red glow for nodes that encountered errors */
+.workflow-node.error {
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.4);
+}
+
+/* Dimmed appearance for skipped nodes (wrong branch) */
+.workflow-node.skipped {
+  opacity: 0.5;
+}
+
+/* Pulse animation keyframes */
+@keyframes pulse-border {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(59, 130, 246, 0);
+  }
+}
+
+/* ============================================================================
+   FORM INPUT STYLES
+   Light mode optimized form controls
+   ============================================================================ */
+
+/* Text inputs and textareas */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="url"],
+textarea {
+  color: #111827;
+  background-color: white;
+}
+
+/* Placeholder text */
+input::placeholder,
+textarea::placeholder {
+  color: #9ca3af;
+}
+
+/* ============================================================================
+   CUSTOM SELECT DROPDOWN
+   Native select with custom arrow indicator
+   ============================================================================ */
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  /* Custom chevron down arrow */
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+  padding-right: 2.5rem;
+  cursor: pointer;
+  color: #111827;
+  background-color: white;
+}
+
+select:focus {
+  outline: none;
+}
+
+/* Dropdown option styling */
+select option {
+  color: #111827;
+  background-color: white;
+  padding: 8px;
+}
+
+/* Disabled/placeholder option */
+select option:disabled {
+  color: #9ca3af;
+}
+
+/* ============================================================================
+   ACCESSIBILITY
+   ============================================================================ */
+
+/* Visible focus indicator for keyboard navigation */
+*:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Respect user's motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
